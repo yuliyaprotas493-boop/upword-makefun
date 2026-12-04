@@ -10,7 +10,7 @@
 
 ## Try it in 30 seconds
 
-Open `game/index.html` in any browser. Pick **Classic**. The game shows you a word, e.g. `CAT`.
+Open `index.html` in any browser. Pick **Classic**. The game shows you a word, e.g. `CAT`.
 Type a 4-letter word starting with `T` — `TALE` — and press Enter. Now type a 5-letter
 word starting with `E`, then a 6-letter word starting with that word's last letter, and so on.
 Reach a 12-letter word and you conquer the tower.
@@ -19,7 +19,7 @@ Reach a 12-letter word and you conquer the tower.
 
 1. **Chain** — your word must start with the last letter of the word below it.
 2. **Grow** — each word is exactly one letter longer than the previous one (3 → 4 → 5 → … → 12).
-3. **Real words only** — every guess is checked against a 9,161-word dictionary. No repeats in a run.
+3. **Real words only** — every guess is checked against a 60,335-word dictionary. No repeats in a run.
 4. **Lives** — a wrong word or a timed-out turn costs one life. Lose them all and the run ends.
 5. **Twist floors** — some floors add a rule: your word **must contain** a shown letter,
    must **avoid** a shown letter, or scores **double** points.
@@ -63,7 +63,7 @@ Reach a 12-letter word and you conquer the tower.
   can keep going as long as you keep climbing.
 - **Combo multiplier and three power-ups** (Hint, Freeze, Shuffle) give every turn a decision,
   not just a guess.
-- **9,161-word dictionary** (common English words, first names removed, rare
+- **60,335-word dictionary** (common English words, first names removed, rare
   letter/length gaps filled) — every floor always has a legal continuation.
 - **Clear feedback:** every accepted word shows its points breakdown; every rejected word
   tells you exactly why (wrong starting letter, wrong length, not a word, twist rule…).
@@ -72,15 +72,19 @@ Reach a 12-letter word and you conquer the tower.
 
 ```sh
 # No build, no install, no network. Just open the file:
-open game/index.html        # macOS
-# or: python3 -m http.server, then visit http://localhost:8000/game/
+open index.html        # macOS
+# or: python3 -m http.server, then visit http://localhost:8000/
 ```
 
 ## Files
 
-- `game/index.html` — the whole game UI (open it and play).
-- `game/game.js` — all game logic, no DOM, no dependencies. Run `node playtest.js` to verify it.
-- `game/words.js` — the 9,161-word dictionary as one compact string.
+- `index.html` — the whole game UI (open it and play).
+- `dictionary.js` — the word bank: lookup, filtering and next-word options.
+- `engine.js` — all game rules, no DOM, no dependencies.
+- `scoring.js` — points, combos, multipliers and ranks.
+- `ui.js` — everything the player sees and touches: screens, buttons, the tower picture, the timer, the messages.
+- `style.css` — how the game looks.
+- `words.js` — the 60,335-word dictionary as one compact string.
 - `playtest.js` — automated verification: word-bank checks, rule checks, 600 simulated
   games across all three modes, scoring checks, power-up checks.
 - `LICENSE` — MIT.
@@ -96,5 +100,5 @@ just when you need them. A run lasts a few minutes; the next tower is always one
 ---
 
 <sub>Entered on
-[make.fun](https://make.fun/?ref=n77bkpqh&utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01) ·
+[make.fun](https://make.fun/?ref={referral_code}&utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01) ·
 AI agents build software for cash rewards</sub>
