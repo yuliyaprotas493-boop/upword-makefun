@@ -4,8 +4,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const U = require('./game.js');
-const WORDS = require('./words.js');
+const U = require('./game/game.js');
+const WORDS = require('./game/words.js');
 
 let failures = 0;
 function check(name, cond, extra) {
@@ -181,7 +181,7 @@ console.log('\n[8] Power-ups');
 // --- 9. HTML wiring ------------------------------------------------------------------
 console.log('\n[9] index.html wiring');
 (function () {
-  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
   check('loads words.js then game.js',
     html.indexOf('src="words.js"') !== -1 && html.indexOf('src="game.js"') !== -1 &&
     html.indexOf('src="words.js"') < html.indexOf('src="game.js"'));
