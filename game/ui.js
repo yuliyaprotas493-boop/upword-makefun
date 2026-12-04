@@ -67,6 +67,12 @@
   var timeLeft = 0;
   var timerId = null;
   var climbWords = {}; // floor length -> word played there (drawn in the tower)
+  var displayedScore = 0; // last score the counter showed (count-up animates from here)
+  var prevCombo = 0;
+  var prevShields = 0;
+  var justDoneLen = null; // floor completed on the last turn, for its entrance animation
+  var scoreAnimId = null;
+  $('score').classList.add('score-pop');
 
   function hearts(n, max) {
     var s = '';
@@ -85,6 +91,7 @@
       var right = '';
       if (len < game.floor || (game.floor > game.targetLength)) {
         div.className += ' done';
+        if (len === justDoneLen) div.className += ' just-done';
         right = word ? word.toUpperCase() + ' ✓' : '✓';
       } else if (len === game.floor) {
         div.className += ' now';
@@ -101,14 +108,56 @@
     }
   }
 
+  // The word you climb from, set as letter tiles that pop in one by one.
+  // The last tile wears the accent: it is the letter the next word starts with.
+  function renderTiles(el, word) {
+    el.innerHTML = '';
+    var wrap = document.createElement('span');
+    wrap.className = 'tiles';
+    for (var i = 0; i < word.length; i++) {
+      var t = document.createElement('span');
+      t.className = 'tile' + (i === word.length - 1 ? ' last' : '');
+      t.style.animationDelay = (i * 45) + 'ms';
+      t.textContent = word[i];
+      wrap.appendChild(t);
+    }
+    el.appendChild(wrap);
+  }
+
+  function animateScore(el, from, to, ms) {
+    if (scoreAnimId) cancelAnimationFrame(scoreAnimId);
+    var t0 = null;
+    var step = function (ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / ms);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (p < 1) scoreAnimId = requestAnimationFrame(step);
+    };
+    scoreAnimId = requestAnimationFrame(step);
+  }
+
   function renderAll() {
-    $('score').textContent = game.score;
+    var scoreEl = $('score');
+    if (game.score !== displayedScore) {
+      var fromScore = displayedScore;
+      displayedScore = game.score;
+      scoreEl.classList.remove('pop');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('pop');
+      animateScore(scoreEl, fromScore, game.score, 450);
+    }
     $('tower').textContent = game.tower;
     $('lives').textContent = hearts(game.lives, game.maxLives);
     $('shieldSlot').innerHTML = game.shields > 0
       ? '<span class="shield">🛡 Shield ×' + game.shields + '</span>' : '';
+    if (game.shields > prevShields && game.shields > 0) {
+      var sh = $('shieldSlot').querySelector('.shield');
+      if (sh) sh.classList.add('pop');
+    }
+    prevShields = game.shields;
     $('best').textContent = Math.max(bestScore(), game.score);
-    $('currentWord').textContent = game.currentWord.toUpperCase();
+    renderTiles($('currentWord'), game.currentWord.toUpperCase());
     var needStart = game.currentWord[game.currentWord.length - 1].toUpperCase();
     var opts = U.nextOptions(game);
     $('targetLine').innerHTML = 'Next word: starts with <b>' + needStart + '</b> · exactly <b>' +
@@ -123,14 +172,25 @@
     if (game.twist) {
       banner.textContent = U.twistDescription(game.twist);
       banner.classList.remove('hidden');
+      banner.classList.remove('banner-in');
+      void banner.offsetWidth;
+      banner.classList.add('banner-in');
     } else {
       banner.classList.add('hidden');
+      banner.classList.remove('banner-in');
     }
     var mult = U.comboMultiplier(game.combo);
     $('comboLine').innerHTML = game.combo >= 2
       ? '🔥 Combo ×' + game.combo + ' — points multiplied by <b>×' + mult + '</b>' +
         (game.combo >= 4 ? ' — one more correct word earns a 🛡 shield!' : '')
       : 'Combo ×0 — three correct words in a row start a ×1.5 multiplier; five earn a shield.';
+    if (game.combo > prevCombo && game.combo >= 2) {
+      var cl = $('comboLine');
+      cl.classList.remove('bump');
+      void cl.offsetWidth;
+      cl.classList.add('bump');
+    }
+    prevCombo = game.combo;
     $('hintBtn').textContent = '💡 Hint (−25) ×' + game.powerups.hint;
     $('freezeBtn').textContent = '❄ Freeze (+15s) ×' + game.powerups.freeze;
     $('shuffleBtn').textContent = '🔀 Shuffle ×' + game.powerups.shuffle;
@@ -139,12 +199,16 @@
     $('shuffleBtn').disabled = game.powerups.shuffle <= 0;
     $('powerupNote').textContent = 'Conquer a tower to earn +1 of each power-up.';
     renderTower();
+    justDoneLen = null;
   }
 
   function setMsg(text, kind) {
     var m = $('msg');
     m.className = 'msg ' + (kind || 'neutral');
     m.textContent = text;
+    m.classList.remove('anim');
+    void m.offsetWidth;
+    m.classList.add('anim');
   }
 
   function startTimer() {
@@ -186,6 +250,10 @@
     else U.chooseStart(game, game.startChoices[0]);
     climbWords = {};
     climbWords[game.startLength] = null; // opening word sits below floor 1
+    displayedScore = 0;
+    prevCombo = 0;
+    prevShields = 0;
+    justDoneLen = null;
     show('startScreen', false);
     show('endScreen', false);
     show('gameScreen', true);
@@ -214,11 +282,12 @@
       ['Tower bonuses', s.towerBonuses]
     ];
     var html = '';
-    rows.forEach(function (r) {
-      html += '<tr><td>' + r[0] + '</td><td>+' + r[1] + '</td></tr>';
+    rows.forEach(function (r, i) {
+      html += '<tr class="row-in" style="animation-delay:' + (i * 70) + 'ms"><td>' + r[0] + '</td><td>+' + r[1] + '</td></tr>';
     });
-    html += '<tr class="total"><td>Total score</td><td>' + game.score + '</td></tr>';
+    html += '<tr class="total row-in" style="animation-delay:' + (rows.length * 70) + 'ms"><td>Total score</td><td id="totalScore">0</td></tr>';
     $('breakdown').innerHTML = html;
+    animateScore($('totalScore'), 0, game.score, 650);
     $('endStats').textContent = 'Best combo: ×' + game.bestCombo +
       ' · Words played: ' + s.wordsPlayed + ' · Towers conquered: ' + game.towersConquered +
       ' · Shields earned: ' + s.shieldsEarned +
@@ -278,6 +347,7 @@
     }
     var res = U.submitGuess(game, guess, secondsLeft);
     climbWords[floorBefore] = res.word;
+    if (!res.towerConquered) justDoneLen = floorBefore;
     var b = res.breakdown;
     var msg = '✓ "' + res.word.toUpperCase() + '" fits! +' + res.points + ' pts (' + b.base +
       ' base + ' + b.rare + ' rare + ' + b.timeBonus + ' speed' +
