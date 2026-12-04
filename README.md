@@ -73,14 +73,14 @@ Reach a 12-letter word and you conquer the tower.
 ```sh
 # No build, no install, no network. Just open the file:
 open game/index.html        # macOS
-# or: python3 -m http.server, then visit http://localhost:8000/game//
+# or: python3 -m http.server, then visit http://localhost:8000/game/
 ```
 
 ## Files
 
-- `index.html` — the whole game UI (open it and play).
-- `game.js` — all game logic, no DOM, no dependencies. Run `node playtest.js` to verify it.
-- `words.js` — the 9,161-word dictionary as one compact string.
+- `game/index.html` — the whole game UI (open it and play).
+- `game/game.js` — all game logic, no DOM, no dependencies. Run `node playtest.js` to verify it.
+- `game/words.js` — the 9,161-word dictionary as one compact string.
 - `playtest.js` — automated verification: word-bank checks, rule checks, 600 simulated
   games across all three modes, scoring checks, power-up checks.
 - `LICENSE` — MIT.
