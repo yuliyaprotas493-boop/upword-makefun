@@ -10,7 +10,7 @@
 
 ## Try it in 30 seconds
 
-Open `index.html` in any browser. Pick **Classic**. The game shows you a word, e.g. `CAT`.
+Open `game/index.html` in any browser. Pick **Classic**. The game shows you a word, e.g. `CAT`.
 Type a 4-letter word starting with `T` — `TALE` — and press Enter. Now type a 5-letter
 word starting with `E`, then a 6-letter word starting with that word's last letter, and so on.
 Reach a 12-letter word and you conquer the tower.
@@ -72,8 +72,8 @@ Reach a 12-letter word and you conquer the tower.
 
 ```sh
 # No build, no install, no network. Just open the file:
-open index.html        # macOS
-# or: python3 -m http.server, then visit http://localhost:8000/
+open game/index.html        # macOS
+# or: python3 -m http.server, then visit http://localhost:8000/game//
 ```
 
 ## Files
